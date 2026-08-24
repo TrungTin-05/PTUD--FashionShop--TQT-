@@ -1,0 +1,222 @@
+﻿@model IEnumerable<FashionShop___TQT.Models.Product>
+
+@{
+    ViewData["Title"] = "Quản lý sản phẩm";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Quản lý sản phẩm</h1>
+
+        <a asp-action="Create" class="btn btn-primary">
+            + Thêm sản phẩm
+        </a>
+    </div>
+
+    <!-- TÌM KIẾM, LỌC VÀ SẮP XẾP SẢN PHẨM -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="searchTerm" class="form-label">Tìm kiếm:</label>
+                        <input type="text"
+                               id="searchTerm"
+                               name="searchTerm"
+                               class="form-control"
+                               placeholder="Nhập tên sản phẩm..."
+                               value="@ViewBag.SearchTerm" />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="categoryId" class="form-label">Danh mục:</label>
+                        <select id="categoryId" name="categoryId" class="form-select">
+                            <option value="0">Tất cả danh mục</option>
+                            @if (ViewBag.Categories != null)
+                            {
+                                @foreach (var category in ViewBag.Categories)
+                                {
+                                    if (ViewBag.CategoryId == category.CategoryId)
+                                    {
+                                        <option value="@category.CategoryId" selected>@category.Name</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@category.CategoryId">@category.Name</option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="sortBy" class="form-label">Sắp xếp:</label>
+                        <select id="sortBy" name="sortBy" class="form-select">
+                            @{
+                                var sortOptions = new Dictionary<string, string>
+                                {
+                                    { "default", "Mặc định" },
+                                    { "nameAsc", "Tên A → Z" },
+                                    { "nameDesc", "Tên Z → A" },
+                                    { "priceAsc", "Giá thấp → cao" },
+                                    { "priceDesc", "Giá cao → thấp" }
+                                };
+                            }
+                            @foreach (var option in sortOptions)
+                            {
+                                if (ViewBag.SortBy == option.Key)
+                                {
+                                    <option value="@option.Key" selected>@option.Value</option>
+                                }
+                                else
+                                {
+                                    <option value="@option.Key">@option.Value</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            Tìm kiếm
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-secondary ms-2">
+                            Xóa bộ lọc
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Hiện chưa có sản phẩm nào.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Hình ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Giá</th>
+                        <th>Số lượng</th>
+                        <th>Danh mục</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var product in Model)
+                    {
+                        <tr>
+                            <td>@product.ProductId</td>
+
+                            <td>
+                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                {
+                                    <img src="~/Images/Products/@product.ImageUrl"
+                                         alt="@product.Name"
+                                         style="width:80px;height:80px;object-fit:cover;" />
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        Chưa có ảnh
+                                    </span>
+                                }
+                            </td>
+
+                            <td>@product.Name</td>
+
+                            <td>
+                                @product.Price.ToString("N0") VNĐ
+                            </td>
+
+                            <td>@product.Quantity</td>
+
+                            <td>
+                                @(product.Category?.Name ?? "Chưa phân loại")
+                            </td>
+
+                            <td>
+                                <button type="button"
+                                        class="btn btn-info btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#detailsModal"
+                                        onclick="loadProductDetails(@product.ProductId)">
+                                    Xem chi tiết
+                                </button>
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@product.ProductId"
+                                   class="btn btn-warning btn-sm">
+                                    Sửa
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@product.ProductId"
+                                   class="btn btn-danger btn-sm">
+                                    Xóa
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+
+
+<!-- Modal Chi tiết sản phẩm -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailsModalLabel">Chi tiết sản phẩm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modalBodyContent">
+                <!-- Nội dung sẽ được load bằng AJAX -->
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Đang tải...</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function loadProductDetails(productId) {
+            // Load nội dung DetailsPartial bằng AJAX
+            fetch(`/Products/DetailsPartial?id=${productId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to load product details');
+                    }
+                    return response.text();
+                })
+                .then(html => {
+                    // Đặt nội dung vào modal body
+                    document.getElementById('modalBodyContent').innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('modalBodyContent').innerHTML = '<div class="alert alert-danger">Lỗi khi tải dữ liệu</div>';
+                });
+        }
+    </script>
+}
+
+</div>

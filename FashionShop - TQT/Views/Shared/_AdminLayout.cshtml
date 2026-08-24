@@ -1,0 +1,384 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using FashionShop___TQT.Models
+
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    var currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString();
+
+    var currentAction =
+        ViewContext.RouteData.Values["action"]?.ToString();
+
+    // Lấy user hiện tại
+    var currentUser = await UserManager.GetUserAsync(User);
+
+    // Lấy tên hiển thị
+    var displayName = "Admin";
+
+    if (!string.IsNullOrWhiteSpace(currentUser?.FullName))
+    {
+        displayName = currentUser.FullName.Trim();
+    }
+    else if (!string.IsNullOrWhiteSpace(User.Identity?.Name))
+    {
+        displayName = User.Identity.Name.Trim();
+    }
+
+    // Lấy chữ cái đầu để hiển thị trong avatar
+    var avatarLetter = "A";
+
+    if (!string.IsNullOrWhiteSpace(displayName))
+    {
+        avatarLetter = displayName.Trim().Substring(0, 1).ToUpper();
+    }
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>
+        @ViewData["Title"] - FashionShop Admin
+    </title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- Admin CSS -->
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+
+</head>
+
+<body class="admin-body">
+
+    <!-- SIDEBAR -->
+
+    <aside class="admin-sidebar" id="adminSidebar">
+
+        <!-- LOGO -->
+
+        <div class="admin-logo">
+
+            <div class="admin-logo-icon">
+                F
+            </div>
+
+            <div>
+                <div class="admin-logo-title">
+                    FashionShop
+                </div>
+
+                <div class="admin-logo-subtitle">
+                    ADMIN PANEL
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- MENU -->
+
+        <nav class="admin-menu">
+
+            <!-- TỔNG QUAN -->
+
+            <div class="admin-menu-label">
+                TỔNG QUAN
+            </div>
+
+
+            <!-- Dashboard -->
+
+            <a asp-controller="Admin"
+               asp-action="Index"
+               class="admin-menu-item
+                @(currentController == "Admin" &&
+                 currentAction == "Index"
+                    ? "active"
+                    : "")">
+
+                <span class="admin-menu-icon">
+                    ▦
+                </span>
+
+                <span>
+                    Dashboard
+                </span>
+
+            </a>
+
+
+            <!-- QUẢN LÝ -->
+
+            <div class="admin-menu-label">
+                QUẢN LÝ
+            </div>
+
+
+            <!-- Đơn hàng -->
+
+            <a asp-controller="Admin"
+               asp-action="Orders"
+               class="admin-menu-item
+                @(currentController == "Admin" &&
+                 (currentAction == "Orders" ||
+                  currentAction == "OrderDetails")
+                    ? "active"
+                    : "")">
+
+                <span class="admin-menu-icon">
+                    🛒
+                </span>
+
+                <span>
+                    Quản lý đơn hàng
+                </span>
+
+            </a>
+
+
+            <!-- Sản phẩm -->
+
+            <a asp-controller="Products"
+               asp-action="Index"
+               class="admin-menu-item
+                @(currentController == "Products"
+                    ? "active"
+                    : "")">
+
+                <span class="admin-menu-icon">
+                    ◫
+                </span>
+
+                <span>
+                    Quản lý sản phẩm
+                </span>
+
+            </a>
+
+
+            <!-- Danh mục -->
+
+            <a asp-controller="Categories"
+               asp-action="Index"
+               class="admin-menu-item
+                @(currentController == "Categories"
+                    ? "active"
+                    : "")">
+
+                <span class="admin-menu-icon">
+                    ▤
+                </span>
+
+                <span>
+                    Quản lý danh mục
+                </span>
+
+            </a>
+
+
+            <!-- Người dùng -->
+
+            <a asp-controller="Users"
+               asp-action="Index"
+               class="admin-menu-item
+                @(currentController == "Users"
+                    ? "active"
+                    : "")">
+
+                <span class="admin-menu-icon">
+                    👥
+                </span>
+
+                <span>
+                    Quản lý người dùng
+                </span>
+
+            </a>
+
+            <!-- HỆ THỐNG -->
+
+            <div class="admin-menu-label">
+                BÁO CÁO
+            </div>
+
+
+            <!-- Thống kê doanh thu -->
+
+            <a asp-controller="Statistics"
+               asp-action="Index"
+               class="admin-menu-item
+                @(currentController == "Statistics"
+                    ? "active"
+                    : "")">
+
+                <span class="admin-menu-icon">
+                    📊
+                </span>
+
+                <span>
+                    Thống kê doanh thu
+                </span>
+
+            </a>
+
+            <!-- HỆ THỐNG -->
+
+            <div class="admin-menu-label">
+                HỆ THỐNG
+            </div>
+
+
+            <!-- Xem website -->
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="admin-menu-item">
+
+                <span class="admin-menu-icon">
+                    🌐
+                </span>
+
+                <span>
+                    Xem website
+                </span>
+
+            </a>
+
+        </nav>
+
+
+        <!-- SIDEBAR FOOTER -->
+
+        <div class="admin-sidebar-footer">
+
+            <form asp-controller="Auth"
+                  asp-action="Logout"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        class="admin-logout">
+
+                    <span>
+                        🚪
+                    </span>
+
+                    <span>
+                        Đăng xuất
+                    </span>
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <div class="admin-main">
+
+
+        <!-- TOPBAR -->
+
+        <header class="admin-topbar">
+
+            <!-- Sidebar toggle -->
+
+            <button type="button"
+                    class="admin-sidebar-toggle"
+                    id="sidebarToggle">
+
+                ☰
+
+            </button>
+
+
+            <!-- Page title -->
+
+            <div class="admin-topbar-title">
+
+                @ViewData["Title"]
+
+            </div>
+
+
+            <!-- User -->
+
+            <div class="admin-user">
+
+                <!-- Avatar -->
+
+                <div class="admin-avatar">
+                    @avatarLetter
+                </div>
+
+
+                <!-- User information -->
+
+                <div class="admin-user-info">
+
+                    <div class="admin-user-name">
+                        @displayName
+                    </div>
+
+                    <div class="admin-user-role">
+                        Administrator
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- CONTENT -->
+
+        <main class="admin-content">
+
+            @RenderBody()
+
+        </main>
+
+        <!-- FOOTER -->
+
+        <footer class="admin-footer">
+
+            © 2026 FashionShop - TQT Admin Panel
+
+        </footer>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/admin.js"
+            asp-append-version="true">
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

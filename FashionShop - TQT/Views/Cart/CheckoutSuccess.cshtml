@@ -1,0 +1,175 @@
+@model Order
+
+@{
+	ViewData["Title"] = "Đặt hàng thành công";
+}
+
+<div class="container my-5">
+	<!-- Success Header -->
+	<div class="text-center mb-5">
+		<div class="mb-4">
+			<i class="fas fa-check-circle" style="font-size: 60px; color: #28a745;"></i>
+		</div>
+		<h1 class="display-5 fw-bold text-success">Cảm ơn bạn!</h1>
+		<p class="fs-5 text-muted">Đơn hàng của bạn đã được xác nhận thành công</p>
+	</div>
+
+	<!-- Order Summary Card -->
+	<div class="row justify-content-center">
+		<div class="col-lg-8">
+			<div class="card shadow-sm">
+				<div class="card-header bg-success text-white">
+					<h5 class="mb-0">
+						<i class="fas fa-receipt"></i> Thông Tin Đơn Hàng
+					</h5>
+				</div>
+
+				<div class="card-body">
+					<!-- Mã Đơn Hàng -->
+					<div class="row mb-4">
+						<div class="col-md-6">
+							<p class="text-muted mb-1">Mã Đơn Hàng</p>
+							<h5 class="fw-bold text-primary">#@Model.OrderId</h5>
+						</div>
+						<div class="col-md-6">
+							<p class="text-muted mb-1">Ngày Đặt Hàng</p>
+							<h5 class="fw-bold">@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</h5>
+						</div>
+					</div>
+
+					<hr />
+
+					<!-- Danh Sách Sản Phẩm -->
+					<h6 class="fw-bold mb-3">Sản Phẩm Đã Đặt</h6>
+					<div class="table-responsive">
+						<table class="table table-hover">
+							<thead class="table-light">
+								<tr>
+									<th>Sản Phẩm</th>
+									<th class="text-center">Số Lượng</th>
+									<th class="text-end">Đơn Giá</th>
+									<th class="text-end">Thành Tiền</th>
+								</tr>
+							</thead>
+							<tbody>
+								@if (Model.OrderDetails != null && Model.OrderDetails.Count > 0)
+								{
+									@foreach (var detail in Model.OrderDetails)
+									{
+										var productName = detail.Product?.Name ?? "Sản phẩm không xác định";
+										var thanhTien = detail.Price * detail.Quantity;
+
+										<tr>
+											<td>@productName</td>
+											<td class="text-center">@detail.Quantity</td>
+											<td class="text-end">@detail.Price.ToString("N0") VNĐ</td>
+											<td class="text-end fw-bold text-danger">@thanhTien.ToString("N0") VNĐ</td>
+										</tr>
+									}
+								}
+								else
+								{
+									<tr>
+										<td colspan="4" class="text-center text-muted">Không có sản phẩm</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+
+					<hr />
+
+					<!-- Tính Toán -->
+					<div class="row justify-content-end mb-4">
+						<div class="col-md-5">
+							<div class="d-flex justify-content-between mb-2">
+								<span>Tổng Tiền Hàng:</span>
+								<span class="fw-bold">@Model.TotalAmount.ToString("N0") VNĐ</span>
+							</div>
+							<div class="d-flex justify-content-between mb-3">
+								<span>Phí Vận Chuyển:</span>
+								<span class="fw-bold text-success">Miễn Phí</span>
+							</div>
+							<div class="bg-light p-3 rounded">
+								<div class="d-flex justify-content-between">
+									<span class="fw-bold fs-5">TỔNG CỘNG:</span>
+									<span class="fw-bold fs-5 text-danger">@Model.TotalAmount.ToString("N0") VNĐ</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Trạng Thái -->
+					<div class="alert alert-info mb-0">
+						<strong><i class="fas fa-info-circle"></i> Trạng Thái Đơn Hàng:</strong>
+						<span class="badge bg-warning text-dark ms-2">@Model.Status</span>
+						<p class="mb-0 mt-2 small">
+							Đơn hàng của bạn đang chờ xác nhận. Chúng tôi sẽ liên hệ với bạn trong vòng 24 giờ để xác nhận thông tin giao hàng.
+						</p>
+					</div>
+				</div>
+			</div>
+
+			<!-- Action Buttons -->
+			<div class="d-flex gap-2 mt-4 justify-content-center">
+				<a href="@Url.Action("Index", "Home")" class="btn btn-primary btn-lg">
+					<i class="fas fa-home"></i> Về Trang Chủ
+				</a>
+				<a href="@Url.Action("MyOrders", "Orders")" class="btn btn-outline-primary btn-lg">
+					<i class="fas fa-history"></i> Xem Đơn Hàng Của Tôi
+				</a>
+			</div>
+		</div>
+	</div>
+
+	<!-- Info Section -->
+	<div class="row mt-5">
+		<div class="col-md-4 mb-4">
+			<div class="card border-0 text-center">
+				<div class="card-body">
+					<i class="fas fa-truck" style="font-size: 40px; color: #0d6efd;"></i>
+					<h5 class="mt-3 fw-bold">Vận Chuyển Nhanh</h5>
+					<p class="text-muted small">Giao hàng miễn phí cho toàn TP. HCM</p>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4 mb-4">
+			<div class="card border-0 text-center">
+				<div class="card-body">
+					<i class="fas fa-undo" style="font-size: 40px; color: #28a745;"></i>
+					<h5 class="mt-3 fw-bold">Hoàn Tiền Nhanh</h5>
+					<p class="text-muted small">Hoàn tiền trong 7 ngày nếu không hài lòng</p>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4 mb-4">
+			<div class="card border-0 text-center">
+				<div class="card-body">
+					<i class="fas fa-headset" style="font-size: 40px; color: #ffc107;"></i>
+					<h5 class="mt-3 fw-bold">Hỗ Trợ 24/7</h5>
+					<p class="text-muted small">Liên hệ chúng tôi bất cứ lúc nào</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.card {
+		border-radius: 0.5rem;
+		transition: transform 0.2s ease;
+	}
+
+	.card:hover {
+		transform: translateY(-5px);
+	}
+
+	.table {
+		margin-bottom: 0;
+	}
+
+	.btn-lg {
+		padding: 0.75rem 1.5rem;
+		font-size: 1.1rem;
+	}
+</style>

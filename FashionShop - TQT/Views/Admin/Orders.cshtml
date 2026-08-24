@@ -1,0 +1,132 @@
+﻿@model IEnumerable<FashionShop___TQT.Models.Order>
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h2>Quản lý đơn hàng</h2>
+
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="btn btn-secondary">
+            ← Trang Admin
+        </a>
+
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Ngày đặt</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var order in Model)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <strong>
+                                            #@order.OrderId
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        @if (order.User != null)
+                                        {
+                                            @order.User.UserName
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Không xác định
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @order.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                                    </td>
+
+                                    <td>
+
+                                        @if (order.Status == "Pending")
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Pending
+                                            </span>
+                                        }
+                                        else if (order.Status == "Confirmed")
+                                        {
+                                            <span class="badge bg-info">
+                                                Confirmed
+                                            </span>
+                                        }
+                                        else if (order.Status == "Shipping")
+                                        {
+                                            <span class="badge bg-primary">
+                                                Shipping
+                                            </span>
+                                        }
+                                        else if (order.Status == "Completed")
+                                        {
+                                            <span class="badge bg-success">
+                                                Completed
+                                            </span>
+                                        }
+                                        else if (order.Status == "Cancelled")
+                                        {
+                                            <span class="badge bg-danger">
+                                                Cancelled
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                @order.Status
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Admin"
+                                           asp-action="OrderDetails"
+                                           asp-route-id="@order.OrderId"
+                                           class="btn btn-sm btn-primary">
+                                            Xem chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Hiện tại chưa có đơn hàng nào.
+        </div>
+    }
+
+</div>

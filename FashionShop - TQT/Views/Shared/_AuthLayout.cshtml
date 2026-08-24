@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>@ViewData["Title"] - FashionShop</title>
+
+	<!-- Bootstrap CSS -->
+	<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+	<!-- Auth 2-Column CSS -->
+	<link rel="stylesheet" href="~/css/auth2col.css" />
+
+	<!-- Font Awesome - included per-view -->
+	@await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+	<!-- 2-Column Layout: Left Brand + Right Form -->
+	<div class="auth-container-2col">
+		<!-- Left Panel - Brand -->
+		@await Html.PartialAsync("_AuthLeftPanel")
+
+		<!-- Right Panel - Form -->
+		<div class="auth-right-panel">
+			@RenderBody()
+		</div>
+	</div>
+
+	<!-- Scripts -->
+	<script src="~/lib/jquery/dist/jquery.min.js"></script>
+	<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="~/js/auth.js"></script>
+
+	@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

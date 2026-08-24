@@ -1,0 +1,273 @@
+﻿@model FashionShop___TQT.Models.Order
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+}
+
+<div class="container py-4">
+
+    <!-- Tiêu đề -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">
+            Chi tiết đơn hàng #@Model.OrderId
+        </h2>
+
+        <a asp-controller="Orders"
+           asp-action="MyOrders"
+           class="btn btn-outline-primary">
+            Quay lại đơn hàng
+        </a>
+    </div>
+
+
+    <!-- THÔNG TIN ĐƠN HÀNG -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                Thông tin đơn hàng
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-4">
+                    <strong>Mã đơn hàng:</strong>
+
+                    <div>
+                        #@Model.OrderId
+                    </div>
+                </div>
+
+
+                <div class="col-md-4">
+                    <strong>Ngày đặt:</strong>
+
+                    <div>
+                        @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                    </div>
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <strong>Trạng thái:</strong>
+
+                    <div class="mt-1">
+
+                        @if (Model.Status == "Pending")
+                        {
+                            <span class="badge bg-warning text-dark">
+                                Chờ xác nhận
+                            </span>
+                        }
+                        else if (Model.Status == "Confirmed")
+                        {
+                            <span class="badge bg-primary">
+                                Đã xác nhận
+                            </span>
+                        }
+                        else if (Model.Status == "Shipping")
+                        {
+                            <span class="badge bg-info text-dark">
+                                Đang giao
+                            </span>
+                        }
+                        else if (Model.Status == "Completed")
+                        {
+                            <span class="badge bg-success">
+                                Hoàn thành
+                            </span>
+                        }
+                        else if (Model.Status == "Cancelled")
+                        {
+                            <span class="badge bg-danger">
+                                Đã hủy
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">
+                                @Model.Status
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SẢN PHẨM -->
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-success text-white">
+
+            <h5 class="mb-0">
+                Sản phẩm đã đặt
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>Sản phẩm</th>
+
+                            <th class="text-center">
+                                Hình ảnh
+                            </th>
+
+                            <th class="text-center">
+                                Số lượng
+                            </th>
+
+                            <th>
+                                Đơn giá
+                            </th>
+
+                            <th>
+                                Thành tiền
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        @foreach (var detail in Model.OrderDetails)
+                        {
+                            <tr>
+
+                                <!-- Tên sản phẩm -->
+                                <td>
+
+                                    <strong>
+                                        @(detail.Product?.Name ?? "Sản phẩm không tồn tại")
+                                    </strong>
+
+                                </td>
+
+
+                                <!-- Hình ảnh -->
+                                <td class="text-center">
+
+                                    @if (!string.IsNullOrEmpty(detail.Product?.ImageUrl))
+                                    {
+                                        <img src="@Url.Content("~/images/Products/" + detail.Product.ImageUrl)"
+                                             alt="@detail.Product.Name"
+                                             class="order-product-image" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Không có ảnh
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <!-- Số lượng -->
+                                <td class="text-center">
+
+                                    @detail.Quantity
+
+                                </td>
+
+
+                                <!-- Đơn giá -->
+                                <td>
+
+                                    @detail.Price.ToString("N0") VNĐ
+
+                                </td>
+
+
+                                <!-- Thành tiền -->
+                                <td>
+
+                                    <strong>
+
+                                        @((detail.Price * detail.Quantity).ToString("N0")) VNĐ
+
+                                    </strong>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+
+                    <!-- TỔNG TIỀN -->
+                    <tfoot>
+
+                        <tr>
+
+                            <td colspan="4"
+                                class="text-end">
+
+                                <strong>
+                                    Tổng tiền:
+                                </strong>
+
+                            </td>
+
+                            <td>
+
+                                <strong class="text-danger fs-5">
+
+                                    @Model.TotalAmount.ToString("N0") VNĐ
+
+                                </strong>
+
+                            </td>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+    .order-product-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        display: block;
+        margin: auto;
+        background-color: #f8f9fa;
+    }
+
+</style>

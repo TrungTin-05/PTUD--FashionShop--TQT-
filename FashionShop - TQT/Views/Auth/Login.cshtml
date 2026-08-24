@@ -1,0 +1,76 @@
+@{
+	ViewData["Title"] = "Đăng Nhập";
+	Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+@section Styles {
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+}
+
+<a href="/" class="back-btn" title="Quay lại trang chủ">
+	<i class="fas fa-arrow-left"></i>
+</a>
+
+<div class="auth-form-card">
+	<div class="form-header">
+		<h1 class="form-title">ĐĂNG NHẬP</h1>
+	</div>
+
+	@if (!ViewData.ModelState.IsValid)
+	{
+		<div class="alert alert-danger alert-dismissible fade show" role="alert">
+			<i class="fas fa-exclamation-circle"></i>
+			@foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+			{
+				<div>@error.ErrorMessage</div>
+			}
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		</div>
+	}
+
+	<form asp-action="Login" method="post">
+		@if (ViewData["ReturnUrl"] is string returnUrl)
+		{
+			<input type="hidden" name="returnUrl" value="@returnUrl" />
+		}
+
+		<!-- Email/Phone Input -->
+		<div class="form-group-auth">
+			<input type="text"
+				   id="emailOrPhone"
+				   name="emailOrPhone"
+				   class="form-input-auth"
+				   placeholder="Tên tài khoản"
+				   required />
+		</div>
+
+		<!-- Password Input -->
+		<div class="form-group-auth">
+			<input type="password"
+				   id="password"
+				   name="password"
+				   class="form-input-auth"
+				   placeholder="Mật khẩu"
+				   required />
+		</div>
+
+		<!-- Remember Me -->
+		<div class="form-check-auth">
+			<input class="form-check-input" type="checkbox" name="rememberMe" id="rememberMe" />
+			<label class="form-check-label" for="rememberMe">
+				Nhớ thông tin đăng nhập?
+			</label>
+		</div>
+
+		<!-- Login Button -->
+		<button type="submit" class="btn-auth btn-primary-auth w-100">
+			Đăng nhập
+		</button>
+
+		<!-- Links -->
+		<div class="text-center mt-3">
+			<span class="text-muted">Chưa có tài khoản, </span>
+			<a asp-action="Register" class="link-auth">Đăng Ký Ngay</a>
+		</div>
+	</form>
+</div>

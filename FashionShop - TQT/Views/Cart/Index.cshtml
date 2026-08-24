@@ -1,0 +1,553 @@
+@using FashionShop___TQT.Controllers
+
+@{
+	ViewData["Title"] = "Giỏ hàng";
+	var cartItems = ViewBag.CartItems as List<CartItemDetail> ?? new List<CartItemDetail>();
+	var totalPrice = ViewBag.TotalPrice ?? 0m;
+}
+
+@Html.AntiForgeryToken()
+
+<div class="container mt-5">
+	<!-- Tiêu đề -->
+	<div class="mb-4">
+		<h1 class="display-6">🛒 Giỏ hàng của bạn</h1>
+	</div>
+
+	@if (cartItems.Count == 0)
+	{
+		<!-- Giỏ trống -->
+		<div class="alert alert-info text-center py-5">
+			<h4>Giỏ hàng của bạn đang trống</h4>
+			<p class="mb-3">Hãy thêm sản phẩm từ <strong>Cửa hàng thời trang</strong></p>
+			<a href="@Url.Action("Products", "Home")" class="btn btn-primary">
+				 Tiếp tục mua sắm
+			</a>
+		</div>
+	}
+	else
+	{
+		<div class="row">
+			<!-- Danh sách sản phẩm trong giỏ -->
+			<div class="col-lg-8">
+				<div class="table-responsive">
+					<table class="table table-hover align-middle">
+						<thead class="table-dark">
+							<tr>
+								<th>Sản phẩm</th>
+								<th style="width: 100px;">Đơn giá</th>
+								<th style="width: 150px;">Số lượng</th>
+								<th style="width: 120px;">Thành tiền</th>
+								<th style="width: 80px;">Thao tác</th>
+							</tr>
+						</thead>
+
+						<tbody>
+							@foreach (var item in cartItems)
+							{
+								<tr id="row-@item.ProductId">
+									<!-- Thông tin sản phẩm -->
+									<td>
+										<div class="d-flex align-items-center">
+
+											@if (!string.IsNullOrEmpty(item.ImageUrl))
+											{
+												<img src="~/Images/Products/@item.ImageUrl"
+													 alt="@item.Name"
+													 style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px; margin-right: 10px;" />
+											}
+
+											<div>
+												<h6 class="mb-1">@item.Name</h6>
+												<small class="text-muted">@item.CategoryName</small>
+											</div>
+
+										</div>
+									</td>
+
+									<!-- Đơn giá -->
+									<td>
+										<span class="fw-bold">@item.Price.ToString("N0")</span> VNĐ
+									</td>
+
+									<!-- Số lượng -->
+									<td>
+										<div class="input-group" style="width: 130px;">
+
+											<button type="button"
+													class="btn btn-sm btn-outline-secondary"
+													onclick="decreaseQuantity(@item.ProductId, @item.AvailableQuantity)">
+												−
+											</button>
+
+											<input type="number"
+												   id="qty-@item.ProductId"
+												   class="form-control form-control-sm text-center"
+												   value="@item.Quantity"
+												   min="1"
+												   max="@item.AvailableQuantity"
+												   onchange="updateQuantity(@item.ProductId, this.value, @item.AvailableQuantity)"
+												   style="width: 50px;" />
+
+											<button type="button"
+													class="btn btn-sm btn-outline-secondary"
+													onclick="increaseQuantity(@item.ProductId, @item.AvailableQuantity)">
+												+
+											</button>
+
+										</div>
+
+										<small class="text-muted d-block mt-1">
+											Tồn kho: @item.AvailableQuantity
+										</small>
+									</td>
+
+									<!-- Thành tiền -->
+									<td>
+										<span id="thanhTien-@item.ProductId"
+											  class="fw-bold text-danger">
+											@item.ThanhTien.ToString("N0")
+										</span> VNĐ
+									</td>
+
+									<!-- Xóa sản phẩm -->
+									<td>
+										<button type="button"
+												class="btn btn-sm btn-danger"
+												onclick="removeFromCart(@item.ProductId)">
+											 Xóa
+										</button>
+									</td>
+
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+
+				<!-- Tiếp tục mua sắm -->
+				<a href="@Url.Action("Products", "Home")"
+				   class="btn btn-outline-secondary">
+					← Tiếp tục mua sắm
+				</a>
+			</div>
+
+			<!-- Tóm tắt đơn hàng -->
+			<div class="col-lg-4">
+				<div class="card sticky-top" style="top: 20px;">
+					<div class="card-body">
+						<h5 class="card-title mb-4">
+							Tóm tắt đơn hàng
+						</h5>
+
+						<!-- Số lượng -->
+						<div class="mb-3">
+
+							<div class="d-flex justify-content-between mb-2">
+								<span>Số lượng mục:</span>
+								<strong id="totalItems">
+									@cartItems.Count
+								</strong>
+							</div>
+
+							<div class="d-flex justify-content-between mb-3">
+								<span>Tổng số lượng:</span>
+								<strong id="totalQuantity">
+									@cartItems.Sum(x => x.Quantity)
+								</strong>
+							</div>
+							<hr />
+						</div>
+
+						<!-- Tổng tiền -->
+						<div class="mb-4">
+
+							<div class="d-flex justify-content-between">
+
+								<span style="font-size: 1.1rem;">
+									Tổng cộng:
+								</span>
+
+								<span id="totalPrice"
+									  class="text-danger fw-bold"
+									  style="font-size: 1.3rem;">
+									@totalPrice.ToString("N0") VNĐ
+								</span>
+							</div>
+						</div>
+
+						<!-- Checkout -->
+						<a href="@Url.Action("Checkout", "Cart")"
+						   class="btn btn-success btn-lg w-100 mb-2">
+							<i class="fas fa-credit-card"></i>
+							Tiến Hành Thanh Toán
+						</a>
+
+						<!-- Xóa toàn bộ giỏ hàng -->
+						<button type="button"
+								class="btn btn-outline-danger w-100"
+								onclick="clearCart()">
+							🗑️ Xóa toàn bộ giỏ hàng
+						</button>
+
+						<!-- Thông báo -->
+						<small class="text-muted d-block mt-3">
+
+							💡 Giỏ hàng sẽ được xóa nếu bạn tắt trình duyệt.
+
+						</small>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+</div>
+
+<!-- POPUP XÁC NHẬN XÓA TOÀN BỘ GIỎ HÀNG -->
+
+<div id="confirmDialog"
+	 class="custom-confirm-overlay">
+
+	<div class="custom-confirm-modal">
+
+		<!-- Icon -->
+		<div class="confirm-icon">
+			🛒
+		</div>
+
+		<!-- Tiêu đề -->
+		<h3 id="confirmDialogTitle">
+			Xác nhận xóa giỏ hàng
+		</h3>
+
+		<!-- Nội dung -->
+		<p id="confirmDialogMessage">
+			Bạn có chắc chắn muốn xóa toàn bộ giỏ hàng?
+		</p>
+
+		<!-- Button -->
+		<div class="confirm-actions">
+			<button type="button"
+					class="confirm-btn cancel-btn"
+					onclick="closeConfirmDialog()">
+				Hủy
+			</button>
+			<button type="button"
+					class="confirm-btn delete-btn"
+					onclick="confirmDialogAction()">
+				 Xóa
+			</button>
+		</div>
+	</div>
+</div>
+
+<!-- CSS POPUP -->
+
+
+<style>
+
+	/* Nền popup */
+	.custom-confirm-overlay {
+		display: none;
+		position: fixed;
+		inset: 0;
+		background: rgba(0, 0, 0, 0.55);
+		z-index: 99999;
+		align-items: center;
+		justify-content: center;
+		backdrop-filter: blur(4px);
+		-webkit-backdrop-filter: blur(4px);
+	}
+
+
+	/* Hộp popup */
+	.custom-confirm-modal {
+		width: 420px;
+		max-width: calc(100% - 40px);
+		background: #ffffff;
+		border-radius: 16px;
+		padding: 32px;
+		text-align: center;
+		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+		animation: confirmModalShow 0.2s ease-out;
+	}
+
+
+	/* Icon */
+	.confirm-icon {
+		width: 70px;
+		height: 70px;
+		margin: 0 auto 18px;
+		border-radius: 50%;
+		background: #fff3f3;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 32px;
+	}
+
+
+	/* Tiêu đề */
+	.custom-confirm-modal h3 {
+		margin: 0 0 12px;
+		font-size: 22px;
+		font-weight: 600;
+		color: #222;
+	}
+
+
+	/* Nội dung */
+	.custom-confirm-modal p {
+		margin: 0 auto 25px;
+		color: #666;
+		font-size: 15px;
+		line-height: 1.6;
+	}
+
+
+	/* Khu vực button */
+	.confirm-actions {
+		display: flex;
+		gap: 12px;
+		justify-content: center;
+	}
+
+
+	/* Button */
+	.confirm-btn {
+		min-width: 120px;
+		padding: 11px 20px;
+		border-radius: 8px;
+		font-size: 15px;
+		font-weight: 500;
+		cursor: pointer;
+		transition: all 0.2s ease;
+	}
+
+
+	/* Nút Hủy */
+	.cancel-btn {
+		background: #ffffff;
+		color: #555;
+		border: 1px solid #ccc;
+	}
+
+
+		.cancel-btn:hover {
+			background: #f5f5f5;
+			border-color: #aaa;
+		}
+
+
+	/* Nút Xóa */
+	.delete-btn {
+		background: #dc3545;
+		color: white;
+		border: 1px solid #dc3545;
+	}
+
+
+		.delete-btn:hover {
+			background: #c82333;
+			border-color: #c82333;
+			transform: translateY(-1px);
+		}
+
+
+	/* Animation */
+	@@keyframes confirmModalShow {
+
+		from {
+			opacity: 0;
+			transform: translateY(-15px) scale(0.96);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+
+
+	/* Mobile */
+	@@media (max-width: 500px) {
+
+		.custom-confirm-modal {
+			padding: 25px 20px;
+		}
+
+		.confirm-actions {
+			flex-direction: column-reverse;
+		}
+
+		.confirm-btn {
+			width: 100%;
+		}
+	}
+
+</style>
+
+@section Scripts {
+	<script>
+
+		/*QUẢN LÝ POPUP XÁC NHẬN*/
+		let confirmAction = null;
+
+		/* Mở popup */
+		function showConfirmDialog(message, title, action) {
+
+			const dialog =
+				document.getElementById('confirmDialog');
+
+			const titleElement =
+				document.getElementById('confirmDialogTitle');
+
+			const messageElement =
+				document.getElementById('confirmDialogMessage');
+
+			if (!dialog) {
+				console.error(
+					'Không tìm thấy confirmDialog'
+				);
+				return;
+			}
+			titleElement.textContent = title;
+			messageElement.textContent = message;
+			// Lưu action cần thực hiện
+			confirmAction = action;
+			// Hiển thị popup
+			dialog.style.display = 'flex';
+			// Khóa scroll phía sau popup
+			document.body.style.overflow = 'hidden';
+		}
+
+		/* Đóng popup */
+		function closeConfirmDialog() {
+			const dialog =
+				document.getElementById('confirmDialog');
+			if (!dialog) return;
+			dialog.style.display = 'none';
+			confirmAction = null;
+			// Cho phép scroll lại
+			document.body.style.overflow = '';
+		}
+		/* Người dùng nhấn Xóa */
+		function confirmDialogAction() {
+			if (typeof confirmAction === 'function') {
+				const action = confirmAction;
+				// Đóng popup trước
+				closeConfirmDialog();
+				// Thực hiện chức năng
+				action();
+			}
+		}
+
+		/*TĂNG SỐ LƯỢNG*/
+
+		function increaseQuantity(productId, maxQuantity) {
+			const input =
+				document.getElementById(`qty-${productId}`);
+			let currentQty =
+				parseInt(input.value);
+			if (currentQty < maxQuantity) {
+				currentQty++;
+				input.value = currentQty;
+				updateQuantity(
+					productId,
+					currentQty,
+					maxQuantity
+				);
+			}
+			else {
+				showWarningMessage(
+					`Không thể thêm. Tồn kho chỉ còn ${maxQuantity}`
+				);
+			}
+		}
+
+		/*GIẢM SỐ LƯỢNG*/
+		function decreaseQuantity(productId, maxQuantity) {
+			const input =
+				document.getElementById(`qty-${productId}`);
+			let currentQty =
+				parseInt(input.value);
+			if (currentQty > 1) {
+				currentQty--;
+				input.value = currentQty;
+				updateQuantity(
+					productId,
+					currentQty,
+					maxQuantity
+				);
+			}
+		}
+
+		/*CẬP NHẬT SỐ LƯỢNG*/
+		function updateQuantity(
+			productId,
+			quantity,
+			maxQuantity
+		) {
+			quantity = parseInt(quantity);
+			if (isNaN(quantity) || quantity < 1) {
+				showErrorMessage(
+					'Số lượng phải >= 1'
+				);
+				return;
+			}
+			if (quantity > maxQuantity) {
+				showErrorMessage(
+					`Không đủ hàng. Tồn kho: ${maxQuantity}`
+				);
+				return;
+			}
+			updateCartItem(
+				productId,
+				quantity
+			);
+		}
+
+		/* XÓA MỘT SẢN PHẨM*/
+		function removeFromCart(productId) {
+			// Hàm này đã hoạt động bình thường
+			removeCartItem(productId);
+		}
+
+		/* XÓA TOÀN BỘ GIỎ HÀNG*/
+		function clearCart() {
+			showConfirmDialog(
+				'Bạn có chắc chắn muốn xóa toàn bộ giỏ hàng?',
+				'Xác nhận xóa giỏ hàng',
+				function() {
+					// Gọi hàm đã có sẵn trong cart.js
+					clearCartFunction();
+				}
+			);
+		}
+		/*CLICK RA NGOÀI POPUP → ĐÓNG*/
+
+		document.addEventListener(
+			'click',
+			function(event) {
+				const dialog =
+					document.getElementById('confirmDialog');
+				if (
+					dialog &&
+					event.target === dialog
+				) {
+					closeConfirmDialog();
+				}
+			}
+		);
+		/*PHÍM ESC → ĐÓNG POPUP*/
+
+		document.addEventListener(
+			'keydown',
+			function(event) {
+				if (event.key === 'Escape') {
+					closeConfirmDialog();
+				}
+			}
+		);
+	</script>
+}

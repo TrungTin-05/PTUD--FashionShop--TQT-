@@ -1,0 +1,115 @@
+﻿@model FashionShop___TQT.Models.Product
+
+@{
+    ViewData["Title"] = "Xóa sản phẩm";
+}
+
+<div class="container mt-4">
+
+    <h1>Xóa sản phẩm</h1>
+
+    <hr />
+
+    <div class="alert alert-warning" role="alert">
+        <strong>Cảnh báo!</strong> Bạn sắp xóa sản phẩm này. Hành động này không thể hoàn tác.
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Thông tin sản phẩm</h5>
+
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <strong>ID:</strong>
+                </div>
+                <div class="col-md-9">
+                    @Model.ProductId
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <strong>Tên sản phẩm:</strong>
+                </div>
+                <div class="col-md-9">
+                    @Model.Name
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <strong>Giá:</strong>
+                </div>
+                <div class="col-md-9">
+                    @Model.Price.ToString("N0") VND
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <strong>Số lượng:</strong>
+                </div>
+                <div class="col-md-9">
+                    @Model.Quantity
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <strong>Danh mục:</strong>
+                </div>
+                <div class="col-md-9">
+                    @(Model.Category?.Name ?? "Chưa phân loại")
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <strong>Hình ảnh:</strong>
+                </div>
+                <div class="col-md-9">
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <img src="~/Images/Products/@Model.ImageUrl"
+                             alt="@Model.Name"
+                             style="max-width: 200px; max-height: 200px; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <span class="text-muted">Chưa có ảnh</span>
+                    }
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Description))
+            {
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Mô tả:</strong>
+                    </div>
+                    <div class="col-md-9">
+                        @Model.Description
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <form asp-action="Delete" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.ProductId" />
+            <button type="submit"
+                    class="btn btn-danger"
+                    onclick="return confirm('Bạn chắc chắn muốn xóa sản phẩm này?');">
+                Xóa sản phẩm
+            </button>
+        </form>
+
+        <a asp-action="Index"
+           class="btn btn-secondary ms-2">
+            Quay lại
+        </a>
+    </div>
+
+</div>

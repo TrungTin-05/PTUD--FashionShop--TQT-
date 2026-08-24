@@ -1,0 +1,319 @@
+@model IEnumerable<FashionShop___TQT.Models.Product>
+
+@{
+	ViewData["Title"] = "Cửa hàng thời trang";
+}
+
+<!-- PRODUCT BANNER -->
+<section class="tqt-products-banner" style="
+	background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('/images/cortis-header.jpg') center/cover no-repeat;
+	height: 300px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: white;
+	text-align: center;
+	position: relative;
+">
+	<div class="tqt-banner-content">
+		<h1 class="display-4 fw-bold mb-3" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">SẢN PHẨM</h1>
+		<p class="lead" style="text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">Khám phá bộ sưu tập thời trang mới nhất của chúng tôi</p>
+		<small class="d-block mt-3" style="text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">
+			<a href="/" class="text-white text-decoration-none">Trang chủ</a> / Sản phẩm
+		</small>
+	</div>
+</section>
+
+<!-- MAIN CONTENT -->
+<div class="container mt-5">
+	<!-- TITLE -->
+	<div class="text-center mb-5">
+		<h2 class="display-5 fw-bold mb-2">BỘ SƯU TẬP THỜI TRANG</h2>
+		<p class="lead text-muted">Tìm kiếm, lọc và sắp xếp để tìm sản phẩm yêu thích</p>
+	</div>
+
+	<!-- TÌM KIẾM, LỌC VÀ SẮP XẾP SẢN PHẨM -->
+	<div class="card mb-4 tqt-filter-card">
+		<div class="card-body">
+			<form asp-action="Products" method="get">
+				<div class="row g-3">
+					<div class="col-md-4">
+						<label for="searchTerm" class="form-label fw-bold">Tìm kiếm:</label>
+						<input type="text"
+							   id="searchTerm"
+							   name="searchTerm"
+							   class="form-control"
+							   placeholder="Nhập tên sản phẩm..."
+							   value="@ViewBag.SearchTerm" />
+					</div>
+					<div class="col-md-4">
+						<label for="categoryId" class="form-label fw-bold">Danh mục:</label>
+						<select id="categoryId" name="categoryId" class="form-select">
+							<option value="0">Tất cả danh mục</option>
+							@if (ViewBag.Categories != null)
+							{
+								@foreach (var category in ViewBag.Categories)
+								{
+									if (ViewBag.CategoryId == category.CategoryId)
+									{
+										<option value="@category.CategoryId" selected>@category.Name</option>
+									}
+									else
+									{
+										<option value="@category.CategoryId">@category.Name</option>
+									}
+								}
+							}
+						</select>
+					</div>
+					<div class="col-md-4">
+						<label for="sortBy" class="form-label fw-bold">Sắp xếp:</label>
+						<select id="sortBy" name="sortBy" class="form-select">
+							@{
+								var sortOptions = new Dictionary<string, string>
+								{
+									{ "default", "Mặc định" },
+									{ "nameAsc", "Tên A → Z" },
+									{ "nameDesc", "Tên Z → A" },
+									{ "priceAsc", "Giá thấp → cao" },
+									{ "priceDesc", "Giá cao → thấp" }
+								};
+							}
+							@foreach (var option in sortOptions)
+							{
+								if (ViewBag.SortBy == option.Key)
+								{
+									<option value="@option.Key" selected>@option.Value</option>
+								}
+								else
+								{
+									<option value="@option.Key">@option.Value</option>
+								}
+							}
+						</select>
+					</div>
+				</div>
+				<div class="row mt-3">
+					<div class="col-12">
+						<button type="submit" class="btn btn-dark fw-bold">🔍 Tìm kiếm</button>
+						<a href="@Url.Action("Products")" class="btn btn-outline-dark fw-bold ms-2">↻ Xóa bộ lọc</a>
+					</div>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- HIỂN THỊ SẢN PHẨM DẠNG CARD/GRID -->
+	@if (!Model.Any())
+	{
+		<div class="alert alert-info text-center py-5">
+			<h5><strong>Không tìm thấy sản phẩm nào.</strong></h5>
+			<p>Vui lòng thử tìm kiếm với từ khóa khác hoặc thay đổi bộ lọc.</p>
+		</div>
+	}
+	else
+	{
+		<div class="row g-4">
+			@foreach (var product in Model)
+			{
+				<div class="col-lg-3 col-md-4 col-sm-6 col-12">
+					<div class="tqt-product-card h-100">
+						<!-- Hình ảnh sản phẩm -->
+						<div class="tqt-product-image-wrapper">
+							@if (!string.IsNullOrEmpty(product.ImageUrl))
+							{
+								<img src="~/images/products/@product.ImageUrl"
+									 alt="@product.Name"
+									 class="tqt-product-image" />
+							}
+							else
+							{
+								<div class="tqt-product-placeholder">
+									<span>Không có hình ảnh</span>
+								</div>
+							}
+						</div>
+
+						<!-- Thông tin sản phẩm -->
+						<div class="card-body d-flex flex-column">
+							<!-- Tên sản phẩm -->
+							<h5 class="card-title mb-2">
+								@product.Name
+							</h5>
+
+							<!-- Danh mục -->
+							<small class="text-muted mb-2 d-block">
+								<span class="badge bg-light text-dark">
+									@(product.Category?.Name ?? "Chưa phân loại")
+								</span>
+							</small>
+
+							<!-- Giá -->
+							<div class="mb-2">
+								<h6 class="text-danger fw-bold" style="font-size: 1.3rem;">
+									@product.Price.ToString("N0") VNĐ
+								</h6>
+							</div>
+
+							<!-- Tồn kho -->
+							<small class="mb-3 d-block">
+								@if (product.Quantity > 0)
+								{
+									<span class="text-success">✓ Còn hàng (@product.Quantity)</span>
+								}
+								else
+								{
+									<span class="text-danger">✕ Hết hàng</span>
+								}
+							</small>
+
+							<!-- Nút hành động -->
+							<div class="mt-auto">
+								<div class="d-grid gap-2">
+									<button type="button"
+											class="btn btn-outline-dark btn-sm fw-bold"
+											data-bs-toggle="modal"
+											data-bs-target="#productDetailsModal"
+											onclick="loadProductDetails(@product.ProductId)">
+										Xem Chi Tiết
+									</button>
+									@if (product.Quantity > 0)
+									{
+										<button type="button"
+												class="btn btn-dark btn-sm fw-bold"
+												onclick="addToCart(@product.ProductId)">
+											Thêm Vào Giỏ
+										</button>
+									}
+									else
+									{
+										<button type="button" class="btn btn-secondary btn-sm" disabled>
+											Hết Hàng
+										</button>
+									}
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+	}
+</div>
+
+<!-- Modal Chi tiết sản phẩm -->
+<div class="modal fade" id="productDetailsModal" tabindex="-1" aria-labelledby="productDetailsModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="productDetailsModalLabel">Chi tiết sản phẩm</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body" id="modalProductDetailsContent">
+				<!-- Nội dung sẽ được load bằng AJAX -->
+				<div class="spinner-border" role="status">
+					<span class="visually-hidden">Đang tải...</span>
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<button type="button" id="backToTopBtn" class="back-to-top">
+	↑
+</button>
+<style>
+	.back-to-top {
+		position: fixed;
+		right: 25px;
+		bottom: 25px;
+		width: 45px;
+		height: 45px;
+		border: none;
+		border-radius: 50%;
+		background: #212529;
+		color: white;
+		font-size: 24px;
+		font-weight: bold;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		opacity: 0;
+		visibility: hidden;
+		transform: translateY(10px);
+		transition: all 0.3s ease;
+		z-index: 9998;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+	}
+
+		.back-to-top.show {
+			opacity: 1;
+			visibility: visible;
+			transform: translateY(0);
+		}
+
+		.back-to-top:hover {
+			background: #dc3545;
+			transform: translateY(-3px);
+		}
+
+	@@media (max-width: 576px) {
+		.back-to-top {
+			right: 15px;
+			bottom: 15px;
+			width: 40px;
+			height: 40px;
+			font-size: 21px;
+		}
+	}
+</style>
+@section Scripts {
+	<script>
+		const backToTopBtn = document.getElementById('backToTopBtn');
+
+		window.addEventListener('scroll', function() {
+			if (window.scrollY > 300) {
+				backToTopBtn.classList.add('show');
+			} else {
+				backToTopBtn.classList.remove('show');
+			}
+		});
+
+		backToTopBtn.addEventListener('click', function() {
+			window.scrollTo({
+				top: 0,
+				behavior: 'smooth'
+			});
+		});
+	</script>
+	<script>
+		function loadProductDetails(productId) {
+			// Load nội dung ProductDetailsPartial bằng AJAX
+			fetch(`/Home/ProductDetailsPartial?id=${productId}`)
+				.then(response => {
+					if (!response.ok) {
+						throw new Error('Failed to load product details');
+					}
+					return response.text();
+				})
+				.then(html => {
+					// Đặt nội dung vào modal body
+					document.getElementById('modalProductDetailsContent').innerHTML = html;
+				})
+				.catch(error => {
+					console.error('Error:', error);
+					document.getElementById('modalProductDetailsContent').innerHTML = '<div class="alert alert-danger">Lỗi khi tải dữ liệu</div>';
+				});
+		}
+
+		function addToCart(productId) {
+			// Gọi AJAX function từ cart.js để thêm vào giỏ
+			addToCartAjax(productId, 1);
+		}
+	</script>
+}

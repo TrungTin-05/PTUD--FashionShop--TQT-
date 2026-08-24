@@ -1,0 +1,372 @@
+﻿```cshtml
+@model FashionShop___TQT.Models.Order
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+
+    // Xác định những trạng thái mà đơn hàng hiện tại
+    // được phép chuyển sang.
+    var allowedNextStatuses = Model.Status switch
+    {
+        "Pending" => new List<string>
+        {
+            "Confirmed",
+            "Cancelled"
+        },
+
+        "Confirmed" => new List<string>
+        {
+            "Shipping"
+        },
+
+        "Shipping" => new List<string>
+        {
+            "Completed"
+        },
+
+        "Completed" => new List<string>(),
+
+        "Cancelled" => new List<string>(),
+
+        _ => new List<string>()
+    };
+}
+
+<div class="container mt-4">
+
+    <!-- TIÊU ĐỀ -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h2>
+            Chi tiết đơn hàng #@Model.OrderId
+        </h2>
+
+        <a asp-controller="Admin"
+           asp-action="Orders"
+           class="btn btn-secondary">
+            ← Quay lại danh sách
+        </a>
+
+    </div>
+
+
+    <!-- THÔNG BÁO -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- THÔNG TIN ĐƠN HÀNG -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+            <h5 class="mb-0">
+                Thông tin đơn hàng
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <p>
+                <strong>Mã đơn hàng:</strong>
+                #@Model.OrderId
+            </p>
+
+            <p>
+                <strong>Ngày đặt:</strong>
+                @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")
+            </p>
+
+            <p>
+                <strong>Khách hàng:</strong>
+
+                @if (Model.User != null)
+                {
+                    @Model.User.UserName
+                }
+                else
+                {
+                    <span class="text-muted">
+                        Không xác định
+                    </span>
+                }
+            </p>
+
+            <p class="mb-0">
+                <strong>Trạng thái hiện tại:</strong>
+
+                @if (Model.Status == "Pending")
+                {
+                    <span class="badge bg-warning text-dark">
+                        Pending
+                    </span>
+                }
+                else if (Model.Status == "Confirmed")
+                {
+                    <span class="badge bg-info text-dark">
+                        Confirmed
+                    </span>
+                }
+                else if (Model.Status == "Shipping")
+                {
+                    <span class="badge bg-primary">
+                        Shipping
+                    </span>
+                }
+                else if (Model.Status == "Completed")
+                {
+                    <span class="badge bg-success">
+                        Completed
+                    </span>
+                }
+                else if (Model.Status == "Cancelled")
+                {
+                    <span class="badge bg-danger">
+                        Cancelled
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">
+                        @Model.Status
+                    </span>
+                }
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- CẬP NHẬT TRẠNG THÁI -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+            <h5 class="mb-0">
+                Cập nhật trạng thái đơn hàng
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (allowedNextStatuses.Any())
+            {
+                <form asp-controller="Admin"
+                      asp-action="UpdateOrderStatus"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="orderId"
+                           value="@Model.OrderId" />
+
+                    <div class="mb-3">
+
+                        <label for="status"
+                               class="form-label">
+                            Trạng thái tiếp theo
+                        </label>
+
+                        <select name="status"
+                                id="status"
+                                class="form-select">
+
+                            @foreach (var nextStatus in allowedNextStatuses)
+                            {
+                                <option value="@nextStatus">
+                                    @nextStatus
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Cập nhật trạng thái
+                    </button>
+
+                </form>
+            }
+            else
+            {
+                @if (Model.Status == "Completed")
+                {
+                    <div class="alert alert-success mb-0">
+                        <strong>Đơn hàng đã hoàn thành.</strong>
+                        <br />
+                        Đơn hàng ở trạng thái
+                        <strong>Completed</strong>
+                        không thể chuyển sang trạng thái khác.
+                    </div>
+                }
+                else if (Model.Status == "Cancelled")
+                {
+                    <div class="alert alert-danger mb-0">
+                        <strong>Đơn hàng đã bị hủy.</strong>
+                        <br />
+                        Đơn hàng ở trạng thái
+                        <strong>Cancelled</strong>
+                        không thể chuyển sang trạng thái khác.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-secondary mb-0">
+                        Trạng thái hiện tại không có bước chuyển tiếp
+                        hợp lệ.
+                    </div>
+                }
+            }
+
+        </div>
+
+    </div>
+
+
+    <!-- SẢN PHẨM -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+            <h5 class="mb-0">
+                Sản phẩm trong đơn hàng
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.OrderDetails != null &&
+                 Model.OrderDetails.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead>
+                            <tr>
+
+                                <th>
+                                    Sản phẩm
+                                </th>
+
+                                <th class="text-center">
+                                    Số lượng
+                                </th>
+
+                                <th class="text-end">
+                                    Đơn giá
+                                </th>
+
+                                <th class="text-end">
+                                    Thành tiền
+                                </th>
+
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var detail in Model.OrderDetails)
+                            {
+                                <tr>
+
+                                    <td>
+
+                                        @if (detail.Product != null)
+                                        {
+                                            @detail.Product.Name
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Sản phẩm không tồn tại
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td class="text-center">
+                                        @detail.Quantity
+                                    </td>
+
+                                    <td class="text-end">
+                                        @detail.Price.ToString("N0") ₫
+                                    </td>
+
+                                    <td class="text-end">
+                                        @(
+                                            (detail.Price * detail.Quantity)
+                                            .ToString("N0")
+                                        ) ₫
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                        <tfoot>
+
+                            <tr>
+
+                                <th colspan="3"
+                                    class="text-end">
+                                    Tổng tiền:
+                                </th>
+
+                                <th class="text-end">
+                                    @Model.TotalAmount.ToString("N0") ₫
+                                </th>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">
+                    Đơn hàng chưa có sản phẩm.
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+```

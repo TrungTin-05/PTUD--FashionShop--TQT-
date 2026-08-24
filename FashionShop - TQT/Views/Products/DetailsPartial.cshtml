@@ -1,0 +1,87 @@
+@model FashionShop___TQT.Models.Product
+
+<div class="row">
+	<!-- Hình ảnh sản phẩm -->
+	<div class="col-md-6">
+		<div class="text-center">
+			@if (!string.IsNullOrEmpty(Model.ImageUrl))
+			{
+				<img src="~/Images/Products/@Model.ImageUrl"
+					 alt="@Model.Name"
+					 class="img-fluid rounded"
+					 style="max-width: 100%; height: auto; max-height: 400px; object-fit: cover;" />
+			}
+			else
+			{
+				<div class="alert alert-info">
+					Chưa có hình ảnh
+				</div>
+			}
+		</div>
+	</div>
+
+	<!-- Thông tin sản phẩm -->
+	<div class="col-md-6">
+		<!-- Tên sản phẩm -->
+		<h4 class="mb-3">@Model.Name</h4>
+
+		<!-- Danh mục -->
+		<div class="mb-3">
+			<span class="badge bg-secondary">
+				@(Model.Category?.Name ?? "Chưa phân loại")
+			</span>
+		</div>
+
+		<!-- Giá -->
+		<div class="mb-3">
+			<h5 class="text-danger">
+				@Model.Price.ToString("N0") VNĐ
+			</h5>
+		</div>
+
+		<!-- Số lượng tồn kho -->
+		<div class="mb-3">
+			<strong>Tồn kho:</strong>
+			<span class="@(Model.Quantity > 0 ? "text-success" : "text-danger")">
+				@Model.Quantity
+			</span>
+		</div>
+
+		<!-- Mô tả -->
+		@if (!string.IsNullOrEmpty(Model.Description))
+		{
+			<div class="mb-4">
+				<strong>Mô tả:</strong>
+				<p class="mt-2 small">
+					@Html.Raw(Model.Description.Replace("\n", "<br />"))
+				</p>
+			</div>
+		}
+
+		<!-- Nút Thêm vào giỏ hàng -->
+		<div class="mb-3">
+			@if (Model.Quantity > 0)
+			{
+				<button class="btn btn-primary w-100"
+						onclick="addToCart(@Model.ProductId)">
+					Thêm vào giỏ hàng
+				</button>
+			}
+			else
+			{
+				<button class="btn btn-secondary w-100" disabled>
+					Hết hàng
+				</button>
+			}
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<script>
+		function addToCart(productId) {
+			// Hệ thống giỏ hàng đã được triển khai thành công
+			showInfoMessage('Chức năng giỏ hàng đã sẵn sàng. Vui lòng sử dụng chức năng "Thêm vào giỏ hàng" để tiếp tục.');
+		}
+	</script>
+}

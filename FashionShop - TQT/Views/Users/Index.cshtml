@@ -1,0 +1,251 @@
+@model List<FashionShop___TQT.Controllers.UserWithRoleViewModel>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<FashionShop___TQT.Models.ApplicationUser> UserManager
+
+@{
+	ViewData["Title"] = "Quản lý người dùng";
+}
+
+<div class="admin-page">
+
+	<div class="mb-4">
+		<h1 class="admin-page-title">👥 Quản lý người dùng</h1>
+		<p class="admin-page-subtitle">Quản lý tài khoản người dùng và phân quyền truy cập</p>
+	</div>
+
+	<!-- STATISTICS CARDS -->
+	<div class="row g-3 mb-4">
+		<div class="col-md-3">
+			<div class="admin-stat-card">
+				<div class="admin-stat-icon" style="background: #f0fdf4; color: #16a34a;">
+					👥
+				</div>
+				<div class="admin-stat-number">@ViewBag.TotalUsers</div>
+				<div class="admin-stat-label">Tổng người dùng</div>
+			</div>
+		</div>
+		<div class="col-md-3">
+			<div class="admin-stat-card">
+				<div class="admin-stat-icon" style="background: #eff6ff; color: #2563eb;">
+					✓
+				</div>
+				<div class="admin-stat-number">@ViewBag.ActiveUsers</div>
+				<div class="admin-stat-label">Đang hoạt động</div>
+			</div>
+		</div>
+		<div class="col-md-3">
+			<div class="admin-stat-card">
+				<div class="admin-stat-icon" style="background: #fef2f2; color: #dc2626;">
+					🔒
+				</div>
+				<div class="admin-stat-number">@ViewBag.LockedUsers</div>
+				<div class="admin-stat-label">Đã khóa</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- SEARCH & FILTER -->
+	<div class="card mb-4">
+		<div class="card-body">
+			<form method="get" asp-action="Index" class="row g-3">
+				<div class="col-md-4">
+					<label class="form-label">🔍 Tìm kiếm</label>
+					<input type="text" name="searchTerm" class="form-control" 
+						   placeholder="Nhập tên, email hoặc username..." 
+						   value="@ViewBag.SearchTerm">
+				</div>
+				<div class="col-md-3">
+					<label class="form-label">👤 Quyền hạn</label>
+					<select name="roleFilter" class="form-select">
+						<option value="">Tất cả quyền hạn</option>
+						<option value="Admin" selected="@(ViewBag.RoleFilter == "Admin")">Admin</option>
+						<option value="User" selected="@(ViewBag.RoleFilter == "User")">User</option>
+					</select>
+				</div>
+				<div class="col-md-3">
+					<label class="form-label">📊 Trạng thái</label>
+					<select name="statusFilter" class="form-select">
+						<option value="">Tất cả trạng thái</option>
+						<option value="Active" selected="@(ViewBag.StatusFilter == "Active")">Đang hoạt động</option>
+						<option value="Locked" selected="@(ViewBag.StatusFilter == "Locked")">Đã khóa</option>
+					</select>
+				</div>
+				<div class="col-md-2">
+					<label class="form-label d-block">&nbsp;</label>
+					<button type="submit" class="btn btn-primary w-100">Tìm kiếm</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- NOTIFICATIONS -->
+	@if (TempData["Success"] != null)
+	{
+		<div class="alert alert-success alert-dismissible fade show" role="alert">
+			✓ @TempData["Success"]
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		</div>
+	}
+
+	@if (TempData["Error"] != null)
+	{
+		<div class="alert alert-danger alert-dismissible fade show" role="alert">
+			✗ @TempData["Error"]
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		</div>
+	}
+
+	<!-- USERS TABLE -->
+	<div class="card">
+		<div class="table-responsive">
+			<table class="table table-hover mb-0">
+				<thead>
+					<tr style="background-color: #f8f9fa;">
+						<th style="width: 8%;">STT</th>
+						<th style="width: 25%;">Họ tên</th>
+						<th style="width: 20%;">Email</th>
+						<th style="width: 18%;">Username</th>
+						<th style="width: 12%;">Quyền</th>
+						<th style="width: 12%;">Trạng thái</th>
+						<th style="width: 20%;">Thao tác</th>
+					</tr>
+				</thead>
+				<tbody>
+					@if (Model != null && Model.Count > 0)
+					{
+						var currentUserId = UserManager.GetUserId(User);
+						int stt = 1;
+
+						@foreach (var user in Model)
+						{
+							var isCurrentUser = user.UserId == currentUserId;
+							var canModify = !isCurrentUser;
+
+							<tr>
+								<td>
+									<span class="badge bg-secondary">@stt</span>
+								</td>
+								<td>
+									<strong>@user.FullName</strong>
+								</td>
+								<td>
+									@user.Email
+								</td>
+								<td>
+									<code>@user.UserName</code>
+								</td>
+								<td>
+									@if (user.Role == "Admin")
+									{
+										<span class="badge bg-danger">@user.Role</span>
+									}
+									else
+									{
+										<span class="badge bg-info">@user.Role</span>
+									}
+								</td>
+								<td>
+									@if (user.IsLocked)
+									{
+										<span class="badge bg-danger">🔒 Đã khóa</span>
+									}
+									else
+									{
+										<span class="badge bg-success">✓ Hoạt động</span>
+									}
+								</td>
+								<td>
+									<div class="btn-group btn-group-sm" role="group">
+										@if (canModify)
+										{
+											<form method="post" asp-action="ChangeRole" 
+												  asp-route-userId="@user.UserId"
+												  style="display: inline;"
+												  onsubmit="return confirm('Bạn chắc chắn muốn thay đổi quyền người dùng này?');">
+												@Html.AntiForgeryToken()
+
+												<select name="newRole" class="form-select form-select-sm" style="width: 100px; display: inline-block; margin-right: 4px;">
+													<option value="Admin" selected="@(user.Role == "Admin")">Admin</option>
+													<option value="User" selected="@(user.Role == "User")">User</option>
+												</select>
+												<button type="submit" class="btn btn-warning btn-sm">Cập nhật</button>
+											</form>
+										}
+										else
+										{
+											<span class="text-muted small">Tài khoản hiện tại</span>
+										}
+
+										@if (canModify)
+										{
+											@if (user.IsLocked)
+											{
+												<button type="button" class="btn btn-success btn-sm" 
+														onclick="unlockAccount('@user.UserId', '@user.UserName')">
+													Mở khóa
+												</button>
+											}
+											else
+											{
+												<button type="button" class="btn btn-danger btn-sm" 
+														onclick="lockAccount('@user.UserId', '@user.UserName')">
+													Khóa
+												</button>
+											}
+										}
+									</div>
+								</td>
+							</tr>
+							stt++;
+						}
+					}
+					else
+					{
+						<tr>
+							<td colspan="7" class="text-center text-muted py-4">
+								Không tìm thấy người dùng nào
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+</div>
+
+@section Scripts {
+	<script>
+		function lockAccount(userId, userName) {
+			if (confirm('Bạn chắc chắn muốn khóa tài khoản "' + userName + '"? Người dùng sẽ không thể đăng nhập.')) {
+				$.post('@Url.Action("LockAccount")', 
+					{ userId: userId, __RequestVerificationToken: $('[name="__RequestVerificationToken"]').val() },
+					function(response) {
+						if (response.success) {
+							alert(response.message);
+							location.reload();
+						} else {
+							alert('Lỗi: ' + response.message);
+						}
+					}
+				);
+			}
+		}
+
+		function unlockAccount(userId, userName) {
+			if (confirm('Bạn chắc chắn muốn mở khóa tài khoản "' + userName + '"?')) {
+				$.post('@Url.Action("UnlockAccount")', 
+					{ userId: userId, __RequestVerificationToken: $('[name="__RequestVerificationToken"]').val() },
+					function(response) {
+						if (response.success) {
+							alert(response.message);
+							location.reload();
+						} else {
+							alert('Lỗi: ' + response.message);
+						}
+					}
+				);
+			}
+		}
+	</script>
+}

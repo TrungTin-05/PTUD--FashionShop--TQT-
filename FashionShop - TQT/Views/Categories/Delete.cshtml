@@ -1,0 +1,54 @@
+﻿@model FashionShop___TQT.Models.Category
+
+@{
+    ViewData["Title"] = "Xóa danh mục";
+}
+
+<div class="container mt-4">
+
+    <h1>Xóa danh mục</h1>
+
+    <hr />
+
+    <div class="alert alert-danger">
+        <strong>Bạn có chắc chắn muốn xóa danh mục này?</strong>
+        <br />
+        Thao tác này không thể hoàn tác.
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-2">
+            ID
+        </dt>
+
+        <dd class="col-sm-10">
+            @Model.CategoryId
+        </dd>
+
+        <dt class="col-sm-2">
+            Tên danh mục
+        </dt>
+
+        <dd class="col-sm-10">
+            @Model.Name
+        </dd>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+
+        <input type="hidden"
+               asp-for="CategoryId" />
+
+        <button type="submit"
+                class="btn btn-danger">
+            Xác nhận xóa
+        </button>
+
+        <a asp-action="Index"
+           class="btn btn-secondary">
+            Hủy
+        </a>
+
+    </form>
+
+</div>

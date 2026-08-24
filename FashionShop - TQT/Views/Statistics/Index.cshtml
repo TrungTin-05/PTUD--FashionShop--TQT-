@@ -1,0 +1,416 @@
+@model FashionShop___TQT.Controllers.StatisticsViewModel
+
+@{
+	ViewData["Title"] = "Thống kê doanh thu";
+}
+
+<div class="admin-page">
+
+	<div class="mb-4">
+		<h1 class="admin-page-title">📊 Thống kê Doanh thu</h1>
+		<p class="admin-page-subtitle">Báo cáo doanh thu, đơn hàng và phân tích sản phẩm</p>
+	</div>
+
+	<!-- DATE RANGE FILTER -->
+	<div class="mb-4" style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+		<!-- Quick Date Range Buttons -->
+		<div style="margin-bottom: 15px;">
+			<label style="display: block; margin-bottom: 10px; font-weight: 500;">Khoảng thời gian nhanh:</label>
+			<div style="display: flex; gap: 8px; flex-wrap: wrap;">
+				<a href="@Url.Action("GetByDateRange", new { range = "today" })" 
+				   class="btn btn-sm @(Model.DateRange == "Hôm nay" ? "btn-primary" : "btn-outline-primary")">Hôm nay</a>
+				<a href="@Url.Action("GetByDateRange", new { range = "7days" })" 
+				   class="btn btn-sm @(Model.DateRange == "7 ngày qua" ? "btn-primary" : "btn-outline-primary")">7 ngày gần đây</a>
+				<a href="@Url.Action("GetByDateRange", new { range = "30days" })" 
+				   class="btn btn-sm @(Model.DateRange == "30 ngày qua" ? "btn-primary" : "btn-outline-primary")">30 ngày gần đây</a>
+				<a href="@Url.Action("GetByDateRange", new { range = "3months" })" 
+				   class="btn btn-sm @(Model.DateRange == "3 tháng qua" ? "btn-primary" : "btn-outline-primary")">3 tháng gần đây</a>
+				<a href="@Url.Action("GetByDateRange", new { range = "6months" })" 
+				   class="btn btn-sm @(Model.DateRange == "6 tháng qua" ? "btn-primary" : "btn-outline-primary")">6 tháng gần đây</a>
+				<a href="@Url.Action("GetByDateRange", new { range = "thisYear" })" 
+				   class="btn btn-sm @(Model.DateRange == "Năm nay" ? "btn-primary" : "btn-outline-primary")">1 năm</a>
+			</div>
+		</div>
+
+		<!-- Custom Date Range Form -->
+		<form method="post" asp-action="GetByCustomDateRange" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+			<div>
+				<label class="form-label" style="margin-bottom: 5px; font-weight: 500; display: block;">Từ ngày:</label>
+				<input type="date" name="startDate" class="form-control" value="@Model.StartDate.ToString("yyyy-MM-dd")">
+			</div>
+			<div>
+				<label class="form-label" style="margin-bottom: 5px; font-weight: 500; display: block;">Đến ngày:</label>
+				<input type="date" name="endDate" class="form-control" value="@Model.EndDate.ToString("yyyy-MM-dd")">
+			</div>
+			<button type="submit" class="btn btn-primary">Xem thống kê</button>
+		</form>
+	</div>
+
+	<!-- MAIN STATISTICS CARDS -->
+	<div class="row g-4 mb-4">
+
+		<!-- Total Revenue -->
+		<div class="col-xl-3 col-md-6">
+			<div class="admin-stat-card">
+				<div class="admin-stat-icon" style="background: #fef3c7; color: #d97706;">
+					😊
+				</div>
+				<div class="admin-stat-number" style="font-size: 1.8em; font-weight: 700; color: #d97706;">
+					@Model.TotalRevenue.ToString("N0") đ
+				</div>
+				<div class="admin-stat-label" style="color: #666; margin-top: 5px;">Tổng Doanh thu</div>
+				<div class="admin-stat-detail">
+					@if (Model.CompletedOrders > 0)
+					{
+						<small style="color: #999;">Từ @Model.CompletedOrders đơn hoàn thành</small>
+					}
+					else
+					{
+						<small style="color: #999;">Chưa có đơn hoàn thành</small>
+					}
+				</div>
+			</div>
+		</div>
+
+		<!-- Completed Orders -->
+		<div class="col-xl-3 col-md-6">
+			<div class="admin-stat-card">
+				<div class="admin-stat-icon" style="background: #dcfce7; color: #22c55e;">
+					✓
+				</div>
+				<div class="admin-stat-number" style="font-size: 2.5em; font-weight: 700; color: #22c55e;">
+					@Model.CompletedOrders
+				</div>
+				<div class="admin-stat-label" style="color: #666; margin-top: 5px;">Đơn Hoàn thành</div>
+				<div class="admin-stat-detail">
+					@if (Model.TotalOrders > 0)
+					{
+						<small style="color: #999;">Trung bình: @((decimal)Model.CompletedOrders / Model.TotalOrders * 100).ToString("F1")% tổng đơn</small>
+					}
+					else
+					{
+						<small style="color: #999;">-</small>
+					}
+				</div>
+			</div>
+		</div>
+
+		<!-- Products Sold -->
+		<div class="col-xl-3 col-md-6">
+			<div class="admin-stat-card">
+				<div class="admin-stat-icon" style="background: #fce7f3; color: #ec4899;">
+					🛍️
+				</div>
+				<div class="admin-stat-number" style="font-size: 2.5em; font-weight: 700; color: #ec4899;">
+					@Model.TotalProductsSold
+				</div>
+				<div class="admin-stat-label" style="color: #666; margin-top: 5px;">Sản phẩm có bán</div>
+				<div class="admin-stat-detail">
+					@if (Model.CompletedOrders > 0)
+					{
+						<small style="color: #999;">Từ các đơn hoàn thành</small>
+					}
+					else
+					{
+						<small style="color: #999;">-</small>
+					}
+				</div>
+			</div>
+		</div>
+
+		<!-- Cancelled Orders -->
+		<div class="col-xl-3 col-md-6">
+			<div class="admin-stat-card">
+				<div class="admin-stat-icon" style="background: #fee2e2; color: #dc2626;">
+					✕
+				</div>
+				<div class="admin-stat-number" style="font-size: 2.5em; font-weight: 700; color: #dc2626;">
+					@Model.CancelledOrders
+				</div>
+				<div class="admin-stat-label" style="color: #666; margin-top: 5px;">Đơn Bị hủy</div>
+				<div class="admin-stat-detail">
+					@if (Model.TotalOrders > 0)
+					{
+						<small style="color: #999;">Không tính doanh thu</small>
+					}
+					else
+					{
+						<small style="color: #999;">-</small>
+					}
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<!-- CHARTS SECTION -->
+	<div class="row g-4 mb-4">
+
+		<!-- Monthly Revenue Chart -->
+		<div class="col-lg-8">
+			<div class="card">
+				<div class="card-header bg-light">
+					<h5 class="mb-0">📈 Doanh thu theo Tháng (1 năm)</h5>
+				</div>
+				<div class="card-body">
+					@if (Model.DailyRevenue.Count > 0)
+					{
+						<canvas id="revenueChart" height="80"></canvas>
+					}
+					else
+					{
+						<div class="alert alert-info mb-0">
+							Chưa có dữ liệu doanh thu trong khoảng thời gian này.
+						</div>
+					}
+				</div>
+			</div>
+		</div>
+
+		<!-- Order Status Distribution Donut Chart -->
+		<div class="col-lg-4">
+			<div class="card">
+				<div class="card-header bg-light">
+					<h5 class="mb-0">🍩 Trạng thái Đơn hàng</h5>
+				</div>
+				<div class="card-body">
+					@if (Model.OrderStatusDistribution.Count > 0)
+					{
+						<canvas id="statusChart" height="140"></canvas>
+					}
+					else
+					{
+						<div class="alert alert-info mb-0">
+							Chưa có dữ liệu.
+						</div>
+					}
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<!-- TOP PRODUCTS SECTION -->
+	<div class="row">
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header bg-light">
+					<h5 class="mb-0">🏆 Top 5 sản phẩm bán chạy</h5>
+				</div>
+				<div class="table-responsive">
+					<table class="table table-hover mb-0">
+						<thead>
+							<tr style="background-color: #f8f9fa;">
+								<th style="width: 8%;">STT</th>
+								<th style="width: 40%;">Sản phẩm</th>
+								<th style="width: 20%;">Số lượng bán</th>
+								<th style="width: 20%;">Doanh thu</th>
+								<th style="width: 12%;">% Tổng</th>
+							</tr>
+						</thead>
+						<tbody>
+							@if (Model.TopProducts.Count > 0)
+							{
+								var totalRevenue = Model.TopProducts.Sum(p => p.TotalRevenue);
+								int stt = 1;
+
+								@foreach (var product in Model.TopProducts)
+								{
+									var percentage = totalRevenue > 0 ? (product.TotalRevenue / totalRevenue * 100) : 0;
+
+									<tr>
+										<td>
+											<span class="badge bg-secondary">@stt</span>
+										</td>
+										<td>
+											<strong>@product.ProductName</strong>
+										</td>
+										<td>
+											<span class="badge bg-info">@product.TotalQuantity</span>
+										</td>
+										<td>
+											@product.TotalRevenue.ToString("N0") đ
+										</td>
+										<td>
+											<div class="progress" style="height: 20px;">
+												<div class="progress-bar bg-success" style="width: @percentage%;">
+													@percentage.ToString("F1")%
+												</div>
+											</div>
+										</td>
+									</tr>
+									stt++;
+								}
+							}
+							else
+							{
+								<tr>
+									<td colspan="5" class="text-center text-muted py-4">
+										Chưa có sản phẩm
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</div>
+
+@section Scripts {
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+	<script>
+		// Format date to dd/MM/yyyy
+		function formatDate(dateString) {
+			const date = new Date(dateString);
+			const day = String(date.getDate()).padStart(2, '0');
+			const month = String(date.getMonth() + 1).padStart(2, '0');
+			const year = date.getFullYear();
+			return `${day}/${month}/${year}`;
+		}
+
+		// Initialize Revenue Chart
+		var revenueChartCanvas = document.getElementById('revenueChart');
+		if (revenueChartCanvas && @Html.Raw(Json.Serialize(Model.DailyRevenue.Count > 0))) {
+			var revenueData = @Html.Raw(Json.Serialize(Model.DailyRevenue));
+
+			// Format dates for display
+			var formattedLabels = revenueData.map(d => formatDate(d.date));
+
+			new Chart(revenueChartCanvas, {
+				type: 'line',
+				data: {
+					labels: formattedLabels,
+					datasets: [{
+						label: 'Doanh thu (đ)',
+						data: revenueData.map(d => d.revenue),
+						borderColor: '#1e90ff',
+						backgroundColor: 'transparent',
+						borderWidth: 2,
+						fill: false,
+						tension: 0.1,
+						pointBackgroundColor: '#1e90ff',
+						pointBorderColor: '#fff',
+						pointBorderWidth: 2,
+						pointRadius: 4,
+						pointHoverRadius: 6
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: true,
+					interaction: {
+						intersect: false,
+						mode: 'index'
+					},
+					plugins: {
+						legend: {
+							display: true,
+							position: 'top',
+							labels: {
+								boxWidth: 15,
+								padding: 15,
+								font: {
+									size: 13,
+									weight: '500'
+								}
+							}
+						},
+						filler: {
+							propagate: false
+						},
+						tooltip: {
+							backgroundColor: 'rgba(0, 0, 0, 0.8)',
+							padding: 12,
+							titleFont: {
+								size: 13,
+								weight: 'bold'
+							},
+							bodyFont: {
+								size: 12
+							},
+							cornerRadius: 6,
+							displayColors: true,
+							callbacks: {
+								label: function(context) {
+									let label = context.dataset.label || '';
+									if (label) {
+										label += ': ';
+									}
+									if (context.parsed.y !== null) {
+										label += context.parsed.y.toLocaleString('vi-VN') + ' đ';
+									}
+									return label;
+								}
+							}
+						}
+					},
+					scales: {
+						y: {
+							beginAtZero: true,
+							max: null,
+							ticks: {
+								callback: function(value) {
+									return value.toLocaleString('vi-VN');
+								},
+								font: {
+									size: 11
+								},
+								padding: 8
+							},
+							grid: {
+								color: 'rgba(200, 200, 200, 0.2)',
+								drawBorder: true
+							}
+						},
+						x: {
+							grid: {
+								display: true,
+								color: 'rgba(200, 200, 200, 0.2)',
+								drawBorder: true
+							},
+							ticks: {
+								font: {
+									size: 11
+								},
+								maxRotation: 45,
+								minRotation: 45
+							}
+						}
+					}
+				}
+			});
+		}
+
+		// Initialize Status Chart
+		var statusChartCanvas = document.getElementById('statusChart');
+		if (statusChartCanvas && @Html.Raw(Json.Serialize(Model.OrderStatusDistribution.Count > 0))) {
+			var statusData = @Html.Raw(Json.Serialize(Model.OrderStatusDistribution));
+			var colors = ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444'];
+
+			new Chart(statusChartCanvas, {
+				type: 'doughnut',
+				data: {
+					labels: statusData.map(d => d.status),
+					datasets: [{
+						data: statusData.map(d => d.count),
+						backgroundColor: colors.slice(0, statusData.length),
+						borderColor: '#fff',
+						borderWidth: 2
+					}]
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: true,
+					plugins: {
+						legend: {
+							position: 'bottom'
+						}
+					}
+				}
+			});
+		}
+	</script>
+}
