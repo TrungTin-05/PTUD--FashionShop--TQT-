@@ -4,9 +4,6 @@ namespace FashionShop___TQT.Helpers
 {
     public class MyTool
     {
-        // Cách làm bám theo Lab 07 của thầy:
-        // nhận IFormFile, tạo đường dẫn trong wwwroot/Images/<folder>
-        // rồi lưu file và trả về tên file.
         public static string UploadImageToFolder(
             IFormFile myfile,
             string folder)
